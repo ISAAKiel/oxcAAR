@@ -17,6 +17,9 @@ quickSetupOxcal(os = Sys.info()["sysname"], path = tempdir())
 \item{path}{The path to the directory where Oxcal is or should be stored. Default: "tempdir()".
 I recommend thought to install it permanently.}
 }
+\value{
+Invisibly, \code{TRUE} on success, \code{FALSE} if the download failed.
+}
 \description{
 Downloads the latest version of Oxcal and sets the executable path correctly
 }

@@ -28,12 +28,19 @@ test_that("setOxcalExecutablePath complains when file does not exists",{
 context("quickSetupOxcal")
 test_that("quickSetupOxcal downloads oxcal and sets correct path",{
   skip_on_cran()
-  expect_error(quickSetupOxcal(), NA)
+  expect_error(ok <- quickSetupOxcal(), NA)
+  if (!isTRUE(ok)) skip("OxCal server not reachable")
   expect_true(dir.exists(paste0(tempdir(), "/OxCal/bin/")))
   expect_true(basename(options("oxcAAR.oxcal_path")[[1]]) %in% c("OxCalLinux",
                                                                  "OxCalWin.exe",
                                                                  "OxCalMac"))
   unlink("OxCal/", recursive = T)
+})
+
+test_that("failed download returns FALSE, also under knitr-style handlers", {
+  expect_false(suppressMessages(withCallingHandlers(
+    oxcAAR:::downloadOxcal(tempfile(), urls = paste0("file://", tempfile())),
+    warning = function(w) invokeRestart("muffleWarning"))))
 })
 
 context("formatDateAdBc")

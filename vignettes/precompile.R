@@ -1,0 +1,5 @@
+library(oxcAAR)
+stopifnot(isTRUE(quickSetupOxcal()))
+setwd("vignettes")
+knitr::opts_chunk$set(fig.path = "basic-usage-", cache.path = file.path(tempdir(), "cache/"))
+knitr::knit("basic-usage.Rmd.orig", "basic-usage.Rmd")

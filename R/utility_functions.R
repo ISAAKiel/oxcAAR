@@ -36,7 +36,7 @@ setOxcalExecutablePath <- function(path) {
 #' @param path The path to the directory where Oxcal is or should be stored. Default: "tempdir()".
 #' I recommend thought to install it permanently.
 #'
-#' @return NULL
+#' @return Invisibly, \code{TRUE} on success, \code{FALSE} if the download failed.
 #'
 #' @author Clemens Schmid
 #'
@@ -53,7 +53,7 @@ quickSetupOxcal <- function(os = Sys.info()["sysname"], path = tempdir()){
   # test if Oxcal is already setup correctly
   if (!("try-error" %in% class(try(suppressWarnings(oxcalCalibrate(5000, 25, "testdate")), silent = TRUE)))) {
     message("Oxcal is already installed correctly.")
-    return()
+    return(invisible(TRUE))
   }
 
   # parse path string depending on os
@@ -69,49 +69,45 @@ quickSetupOxcal <- function(os = Sys.info()["sysname"], path = tempdir()){
   if (file.exists(exe)) {
     message("Oxcal is installed but Oxcal executable path is wrong. Let's have a look...")
     setOxcalExecutablePath(exe)
-    return()
+    return(invisible(TRUE))
   }
 
   # download and unzip OxCal folder
   message("Oxcal doesn't seem to be installed. Downloading it now:")
-  downloadOxcal(path = path)
+  if (!downloadOxcal(path = path)) return(invisible(FALSE))
 
   # change permissions to allow execution
   Sys.chmod(exe, mode = "0777")
 
   # set path
-  test <- tryCatch(setOxcalExecutablePath(exe),
-                   error=function(e) {
-                     message("The Oxcal executable path could not be set:")
-                     message(e)
-                     message("\nIf you received an internet connection error before, please resolve it and try again later")
-                   }
-  )
-  if (!is.null(test) && test==0) {
-    message("Oxcal Setup successful!")
-  }
-
-
-  return()
+  ok <- tryCatch({setOxcalExecutablePath(exe); TRUE},
+                 error = function(e) {
+                   message("The Oxcal executable path could not be set: ", conditionMessage(e))
+                   FALSE
+                 })
+  if (ok) message("Oxcal Setup successful!")
+  invisible(ok)
 }
 
 
 ## ---------- private ----------
-downloadOxcal <- function(path = ".") {
-  temp <- tempfile()
-
-  test <- tryCatch(utils::download.file("https://c14.arch.ox.ac.uk/OxCalDistribution.zip", temp),
-            warning=function(e) {
-              message("Error Downloading OxCalDistribution.zip:")
-              message(e)
-              message("\nNo internet connection or data source broken?")
-            }
-  )
-  if (!is.null(test) && test==0) {
-    utils::unzip(temp, exdir = path)
-    unlink(temp)
-    message("Oxcal stored successful at ", normalizePath(path), "!")
+downloadOxcal <- function(path = ".", urls = c(getOption("oxcAAR.oxcal_url"),
+                                               "https://c14.arch.ox.ac.uk/OxCalDistribution.zip")) {
+  old <- options(timeout = max(600, getOption("timeout")))
+  on.exit(options(old))
+  for (url in urls) {
+    temp <- tempfile(fileext = ".zip")
+    on.exit(unlink(temp), add = TRUE)
+    ok <- tryCatch(suppressWarnings(utils::download.file(url, temp, mode = "wb", quiet = TRUE)) == 0 &&
+                     length(utils::unzip(temp, exdir = path)) > 0,
+                   error = function(e) FALSE)
+    if (ok) {
+      message("Oxcal stored successfully at ", normalizePath(path), "!")
+      return(TRUE)
+    }
+    message("Downloading Oxcal from ", url, " failed.")
   }
+  FALSE
 }
 
 getOxcalExecutablePath <- function() {
