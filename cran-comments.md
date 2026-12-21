@@ -1,44 +1,55 @@
-## Resubmission
-This is a maintenance release.
+## Submission
 
-**Changes in this version:**
+This is a small bug-fix release addressing the vignette ERROR on the CRAN
+check page (deadline 2027-01-11).
 
-- Updated the test suite to replace deprecated/defunct `testthat::with_mock()` usage with `testthat::with_mocked_bindings()`, restoring compatibility with recent versions of testthat.
-- Updated ggplot-based plotting code to comply with current ggplot2 (≥ 4.0.0), removing deprecated functionality.
-- Addressed R CMD check NOTES related to non-standard evaluation by explicitly declaring variables used in ggplot2 aesthetics.
-- Minor robustness improvements in argument validation and vignette rebuilding.
+When the OxCal distribution could not be downloaded, re-building the
+vignette failed with "no 'restart' 'muffleWarning' found". The download
+error handler re-signalled the warning object via `message(e)`.
 
-No user-facing API changes were introduced.
+- Download failures are now handled gracefully; `quickSetupOxcal()`
+  returns `FALSE` instead of failing.
+- The vignette does not evaluate OxCal-dependent code when OxCal is
+  unavailable.
+- The test that needs the download is skipped when the server is
+  unreachable.
 
-**Additional fixes since the initial resubmission**
+The release also contains a bug fix in `parseFullOxcalOutput()`.
 
-The initial resubmission produced a NOTE due to a permanently redirected URL:
+## URL check
 
-- Updated the Codecov URL in README.md from https://codecov.io/github/ISAAKiel/oxcAAR to https://app.codecov.io/github/ISAAKiel/oxcAAR, resolving the CRAN incoming NOTE related to a 301 redirect.
-
-The Date field in DESCRIPTION has now also been updated accordingly.
+URLs under https://c14.arch.ox.ac.uk may currently time out. The OxCal
+server has been taken down for announced maintenance (December 2026);
+the URLs are valid and will be reachable again after the maintenance.
 
 ## Test environments
-- GitHub Actions (macOS), R-release
-- GitHub Actions (Ubuntu 22.04, R-release and R-devel)
-- GitHub Actions (Windows), R-release
-- Local: macOS (Apple Silicon), R 4.5.1
-- R-hub: Ubuntu 24.04.3 LTS, R-devel (2025-12-10 r89137) and additional R-hub platforms (Windows R-devel, macOS-arm64 R-devel, linux R-devel variants incl. sanitizers)
+
+- Local: macOS 27 (Apple Silicon), R 4.5.3
+- R-hub (R-devel): linux, macos-arm64, windows, gcc16, ubuntu-clang
+- win-builder: R-devel
 
 ## R CMD check results
-0 errors ✔ | 0 warnings ✔ | 0 notes ✔
 
-## R-hub results
-All checks reported Status: OK on the tested platforms for oxcAAR 1.1.2.
+Local: 0 errors | 0 warnings | 3 notes
 
-## Maintainer change
+- Possibly invalid URLs (timeouts) for https://c14.arch.ox.ac.uk, caused by
+  the OxCal server maintenance described above.
+- "unable to verify current time" and the skipped HTML Tidy validation are
+  specific to the local setup.
 
-The maintainer email address has been updated:
+R-hub: all platforms OK.
+win-builder (R-devel): 1 NOTE, only the URL timeouts described above.
 
-- New maintainer: Hinz Martin martin.hinz@ufg.uni-kiel.de￼
-- Old maintainer: Hinz Martin martin.hinz@iaw.unibe.ch￼
+## Reverse dependencies
 
-## Closing remark
+We checked 4 reverse dependencies (c14, nimbleCarbon, palimpsestr,
+stratigraphr), comparing R CMD check results across the CRAN and dev
+versions of this package.
 
-This resubmission fully resolves the previously reported CRAN issues.
-Thank you for your time and for maintaining CRAN.
+- We saw 0 new problems.
+- We failed to check 0 packages.
+
+c14 and stratigraphr each show one ERROR with both the CRAN and the dev
+version. Both come from their own tests/vignettes calling OxCal without
+checking availability while the OxCal server is down; they are not caused
+by this release. We have informed the maintainer.

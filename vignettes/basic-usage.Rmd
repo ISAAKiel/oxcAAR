@@ -9,7 +9,7 @@ output:
   github_document
 vignette: >
   %\VignetteIndexEntry{Basic Usage}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{knitr::rmarkdown_notangle}
   \usepackage[utf8]{inputenc}
 ---
 
@@ -17,6 +17,10 @@ The package `oxcAAR` is designed to represent an interface between R and [Oxcal]
 There are other packages that can also calibrate <sup>14</sup>C data, like eg. `Bchron`, which will be sufficient and probably also faster than using `oxcAAR`. But this package is intended to use especially the algorithms of Oxcal, which is a quasi-standard for archaeological research these days.
 
 ## Calibration (R_Date)
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(eval = isTRUE(suppressMessages(oxcAAR::quickSetupOxcal())))
+```
 
 Lets assume we want to calibrate the date 5000 BP +- 25 years. `oxcAAR` has the function `oxcalCalibrate` for doing so. But at first we have to load the package and tell it where to find the local path to the [Oxcal distribution](https://c14.arch.ox.ac.uk/OxCalDistribution.zip). Afterwards you can calibrate the date using bp, std and name.
 
