@@ -55,5 +55,6 @@ jobs:
       # Run coverage once to avoid duplicated uploads from matrix builds
       - name: Test coverage
         if: runner.os == 'Linux' && matrix.config.r == 'release'
+        continue-on-error: true
         run: covr::codecov()
         shell: Rscript {0}
