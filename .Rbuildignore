@@ -17,3 +17,4 @@
 ^CRAN-SUBMISSION$
 ^vignettes/.*\.orig$
 ^vignettes/precompile\.R$
+^revdep$
