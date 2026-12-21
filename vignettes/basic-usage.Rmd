@@ -9,7 +9,7 @@ output:
   github_document
 vignette: >
   %\VignetteIndexEntry{Basic Usage}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{knitr::rmarkdown_notangle}
   \usepackage[utf8]{inputenc}
 ---
 
